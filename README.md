@@ -66,4 +66,4 @@ HR-Analytics-Dashboard/
 
 ## Dataset Notice
 
-This project uses the synthetic **IBM HR Analytics Employee Attrition & Performance** dataset. Raw and processed data files are intentionally excluded from Git via `.gitignore`. Detailed dataset attribution, download instructions, and analytical limitations will be documented in `data/README.md`.
+This project uses the synthetic **IBM HR Analytics Employee Attrition & Performance** dataset. Raw and processed data files are intentionally excluded from Git via `.gitignore`. Detailed dataset attribution, download instructions, and analytical limitations are documented in [`data/README.md`](data/README.md).
