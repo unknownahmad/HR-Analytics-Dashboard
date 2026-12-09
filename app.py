@@ -1,7 +1,8 @@
 """Streamlit entrypoint for the HR Analytics & Workforce Insights Dashboard."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import streamlit as st
 
 # Ensure src/ is importable when launching via `streamlit run app.py`.

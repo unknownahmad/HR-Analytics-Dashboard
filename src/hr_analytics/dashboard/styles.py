@@ -1,6 +1,7 @@
 """Light-first executive SaaS styling and reusable UI card/header components."""
 
 import html
+
 import streamlit as st
 
 PALETTE = {

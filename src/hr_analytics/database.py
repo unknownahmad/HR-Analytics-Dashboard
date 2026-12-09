@@ -1,10 +1,11 @@
 """PostgreSQL connection management and environment configuration."""
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 from pathlib import Path
-from dotenv import load_dotenv
+
 import psycopg
+from dotenv import load_dotenv
 
 from hr_analytics import PROJECT_ROOT
 

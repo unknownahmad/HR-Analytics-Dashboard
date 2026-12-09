@@ -2,8 +2,9 @@
 
 import os
 from pathlib import Path
-from dotenv import load_dotenv
+
 import pandas as pd
+from dotenv import load_dotenv
 
 from hr_analytics import DATA_PROCESSED_DIR, DATA_RAW_DIR, PROJECT_ROOT
 from hr_analytics.validation import validate_required_columns

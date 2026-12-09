@@ -1,6 +1,7 @@
 """Shared pytest fixtures and synthetic row helpers for HR analytics tests."""
 
 from pathlib import Path
+
 import pandas as pd
 import pytest
 

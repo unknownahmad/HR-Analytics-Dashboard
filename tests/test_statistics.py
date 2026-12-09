@@ -1,6 +1,5 @@
 """Unit tests for hypothesis testing, effect sizes, CIs, and Holm correction."""
 
-import numpy as np
 import pandas as pd
 import pytest
 

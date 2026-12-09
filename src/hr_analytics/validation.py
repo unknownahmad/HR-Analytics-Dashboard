@@ -1,6 +1,7 @@
 """Data quality and schema validation rules for raw HR datasets."""
 
 from collections.abc import Sequence
+
 import numpy as np
 import pandas as pd
 import pandas.api.types as ptypes

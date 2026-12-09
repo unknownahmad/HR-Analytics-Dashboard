@@ -1,6 +1,7 @@
 """Unit tests for reusable EDA summaries, grouped attrition metrics, and visualizations."""
 
 from pathlib import Path
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -22,13 +23,13 @@ from hr_analytics.eda import (
     numerical_summary,
     stratified_income_by_job_level,
 )
+from hr_analytics.statistics import run_statistical_test_suite
 from hr_analytics.visualizations import (
     plot_attrition_by_department_and_role,
     plot_effect_sizes_summary,
     plot_stratified_income_by_job_level,
     plot_workforce_composition,
 )
-from hr_analytics.statistics import run_statistical_test_suite
 
 
 @pytest.fixture

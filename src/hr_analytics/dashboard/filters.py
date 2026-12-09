@@ -1,6 +1,7 @@
 """Shared sidebar navigation and consistent global filters across all dashboard pages."""
 
 from dataclasses import dataclass
+
 import pandas as pd
 import streamlit as st
 

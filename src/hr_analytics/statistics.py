@@ -1,8 +1,9 @@
 """Statistical hypothesis testing, effect sizes, CIs, and multiple-testing correction."""
 
+import math
 from collections.abc import Sequence
 from itertools import combinations
-import math
+
 import numpy as np
 import pandas as pd
 from scipy import stats

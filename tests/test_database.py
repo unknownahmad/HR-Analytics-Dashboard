@@ -1,10 +1,10 @@
 """Unit and isolated integration tests for PostgreSQL configuration, schema, loader, and SQL."""
 
 from pathlib import Path
+
 import pandas as pd
-import psycopg
-from psycopg import errors as pg_errors
 import pytest
+from psycopg import errors as pg_errors
 
 from hr_analytics import PROJECT_ROOT
 from hr_analytics.data_cleaning import clean_hr_data
