@@ -44,8 +44,9 @@ def apply_chart_theme() -> None:
 
 
 def _finalize_figure(fig: plt.Figure, save_path: Path | str | None = None) -> plt.Figure:
-    """Apply tight layout and optionally save PNG figure cleanly."""
-    fig.tight_layout()
+    """Adjust subplot spacing and optionally save PNG figure cleanly."""
+    if len(fig.axes) > 1:
+        fig.subplots_adjust(wspace=0.40, hspace=0.35)
     if save_path is not None:
         out_path = Path(save_path)
         out_path.parent.mkdir(parents=True, exist_ok=True)

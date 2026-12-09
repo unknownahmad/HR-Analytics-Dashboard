@@ -25,7 +25,9 @@ def wilson_confidence_interval(
     denom = 1.0 + z2 / total
     center = (p + z2 / (2.0 * total)) / denom
     half_width = (z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * total)) / total)) / denom
-    return max(0.0, center - half_width), min(1.0, center + half_width)
+    low = 0.0 if successes == 0 else max(0.0, center - half_width)
+    high = 1.0 if successes == total else min(1.0, center + half_width)
+    return low, high
 
 
 def interpret_cramers_v(v: float, df_min: int) -> str:
