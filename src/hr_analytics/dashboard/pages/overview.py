@@ -103,7 +103,7 @@ def render_overview_page(
             config=PLOTLY_CONFIG,
         )
 
-    col3, col4 = st.columns([1.0, 1.3], gap="medium")
+    col3, col4 = st.columns([1.0, 1.45], gap="medium")
     with col3:
         st.plotly_chart(
             chart_attrition_by_group(
@@ -113,7 +113,7 @@ def render_overview_page(
                 overall_pct=overall_pct,
                 horizontal=True,
                 show_ci=True,
-                height=360,
+                height=440,
             ),
             width="stretch",
             config=PLOTLY_CONFIG,
@@ -127,7 +127,7 @@ def render_overview_page(
                 overall_pct=overall_pct,
                 horizontal=True,
                 show_ci=True,
-                height=360,
+                height=440,
             ),
             width="stretch",
             config=PLOTLY_CONFIG,

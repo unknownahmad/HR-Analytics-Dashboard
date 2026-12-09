@@ -100,7 +100,7 @@ def render_salary_page(
                 title="Average & Median Monthly Income by Department",
                 subtitle="Unspecified source monetary units",
                 horizontal=False,
-                height=370,
+                height=390,
             ),
             width="stretch",
             config=PLOTLY_CONFIG,
@@ -112,7 +112,7 @@ def render_salary_page(
                 group_col="job_level",
                 title="Monthly Income Spread by Job Level",
                 subtitle="Median and interquartile range across seniority tiers",
-                height=370,
+                height=390,
             ),
             width="stretch",
             config=PLOTLY_CONFIG,
@@ -124,13 +124,13 @@ def render_salary_page(
             title="Average & Median Monthly Income by Job Role",
             subtitle="Ranked by median monthly income (unspecified units)",
             horizontal=True,
-            height=410,
+            height=460,
         ),
         width="stretch",
         config=PLOTLY_CONFIG,
     )
 
-    col3, col4 = st.columns([0.9, 1.3], gap="medium")
+    col3, col4 = st.columns([0.85, 1.45], gap="medium")
     with col3:
         st.plotly_chart(
             chart_active_vs_left_income_distribution(df),

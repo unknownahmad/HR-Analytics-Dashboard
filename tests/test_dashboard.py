@@ -1,6 +1,7 @@
 """Automated unit, chart, filter, and Streamlit AppTest tests for the dashboard."""
 
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,7 +9,6 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from hr_analytics import PROJECT_ROOT
-from hr_analytics.data_cleaning import clean_hr_data
 from hr_analytics.dashboard.charts import (
     chart_attrition_by_group,
     chart_attrition_rate_vs_exit_share,
@@ -48,6 +48,7 @@ from hr_analytics.dashboard.metrics import (
     compute_overview_kpis,
     summarize_salary_by_group,
 )
+from hr_analytics.data_cleaning import clean_hr_data
 from hr_analytics.eda import (
     attach_ordinal_labels,
     attrition_by_group,
@@ -193,7 +194,6 @@ def test_plotly_charts_build_and_contain_no_currency_symbol(
 ) -> None:
     """All Plotly chart builders produce Figures without '$' currency symbols."""
     dept_attr = attrition_by_group(dashboard_df, "department")
-    role_attr = attrition_by_group(dashboard_df, "job_role")
     dept_ot = attrition_by_two_groups(dashboard_df, "department", "over_time")
     dept_pay = summarize_salary_by_group(dashboard_df, "department")
     strat_pay = stratified_income_by_job_level(dashboard_df)
@@ -245,6 +245,15 @@ def test_streamlit_apptest_all_pages_and_filters(
     at.run()
     assert not at.exception
 
+    # Fresh session must start completely unrestricted across all global filters
+    assert len(at.sidebar.multiselect[0].value) == 3  # Departments
+    assert len(at.sidebar.multiselect[1].value) == 6  # Job Roles
+    assert len(at.sidebar.multiselect[2].value) == 2  # Genders
+    assert at.sidebar.selectbox[0].value == "All"  # Overtime
+    assert len(at.sidebar.multiselect[3].value) == 5  # Age Groups
+    assert len(at.sidebar.multiselect[4].value) == 4  # Tenure Bands
+    assert any("Full Snapshot: 6 employees" in m.value for m in at.markdown)
+
     # Navigate across all 4 pages cleanly
     for page_name in (
         "Overview",
@@ -256,12 +265,20 @@ def test_streamlit_apptest_all_pages_and_filters(
         assert not at.exception
         assert len(at.markdown) > 0
 
-    # Apply Overtime filter on Attrition Analysis page and verify zero exceptions
-    at.sidebar.radio[0].set_value("Attrition Analysis").run()
+    # Apply Overtime filter and verify it persists when navigating across all pages
+    at.sidebar.radio[0].set_value("Overview").run()
     at.sidebar.selectbox[0].set_value("Yes").run()
     assert not at.exception
+    assert any("Filtered: 2 / 6 employees" in m.value for m in at.markdown)
 
-    # Reset Filters button restores full 6 records
+    for page_name in ("Attrition Analysis", "Salary Analysis", "Workforce Insights", "Overview"):
+        at.sidebar.radio[0].set_value(page_name).run()
+        assert not at.exception
+        assert at.sidebar.selectbox[0].value == "Yes"
+        assert any("Filtered: 2 / 6 employees" in m.value for m in at.markdown)
+
+    # Reset Filters button restores full 6 unrestricted records
     at.sidebar.button[0].click().run()
     assert not at.exception
     assert at.sidebar.selectbox[0].value == "All"
+    assert any("Full Snapshot: 6 employees" in m.value for m in at.markdown)
