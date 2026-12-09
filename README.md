@@ -1,142 +1,194 @@
 # HR Analytics & Workforce Insights
 
-An end-to-end HR Analytics portfolio project built for Data Analyst and BI Analyst roles. The repository transforms raw HR records into validated cleaning pipelines, a normalized PostgreSQL database with analytical SQL queries, exploratory data analysis, statistical hypothesis testing, and a polished four-page interactive Streamlit + Plotly BI dashboard.
+An end-to-end HR Analytics & People Insights portfolio project demonstrating practical **Data Analyst** and **BI Analyst** workflows—from raw CSV validation and normalized PostgreSQL modeling to statistical hypothesis testing and a polished four-page interactive Streamlit + Plotly dashboard.
 
-## Project Status & Roadmap
+**Business Problem:** Employee turnover creates steep hiring, onboarding, and productivity costs. Rather than relying on surface-level headcount averages, this project investigates where attrition concentrates across departments, job roles, tenure bands, and workload segments—pairing relational SQL views with non-parametric statistical tests and seniority-stratified pay analysis.
 
-| Batch | Focus | Status |
-| :--- | :--- | :--- |
-| **Batch 1** | Repository audit, dataset evaluation, KPI & architecture blueprint | Complete |
-| **Batch 2** | Project structure, dataset documentation, Python cleaning pipeline & tests | Complete |
-| **Batch 3** | PostgreSQL schema design, idempotent loader, views, SQL queries & DB tests | Complete |
-| **Batch 4** | Exploratory data analysis, visualizations, statistical tests & EDA report | Complete |
-| **Batch 5** | Interactive four-page Streamlit & Plotly BI dashboard | Complete |
-| **Batch 6** | End-to-end polish, dashboard screenshots & final portfolio presentation | Planned |
+**Core Stack:** Python 3.12 · PostgreSQL 16 (`psycopg 3`) · Pandas & NumPy · SciPy · Streamlit & Plotly · Jupyter · Matplotlib & Seaborn · pytest & Ruff · GitHub Actions CI
 
-## Dashboard Features
+---
 
-- **Page 1 — Overview:** Executive KPIs (total, active, departed, Snapshot Attrition Proportion with 95% Wilson CI, mean and median monthly income), department headcount, attrition split, department/role attrition benchmarks, job-level composition, and dynamic insights.
-- **Page 2 — Attrition Analysis:** Within-group attrition proportions vs. share of all departures, ranked job roles with 95% Wilson CIs, tenure band, age group, overtime, business travel, `Department × Overtime` heatmap, marital status, and ordinal satisfaction/work-life balance tabs.
-- **Page 3 — Salary Analysis:** Department and role compensation (mean, median, IQR), seniority-level box plots, unstratified vs. **job-level stratified** active-vs-departed income comparisons, and pay distribution histogram (reported in unspecified monetary units without invented currency symbols).
-- **Page 4 — Workforce Insights:** Age and tenure distributions, gender and education composition, satisfaction/balance distributions, overtime and business travel splits, and department-by-role staffing composition.
-- **Shared Sidebar Navigation & Global Filters:** Consistent filtering by Department, cascading Job Role, Gender, Overtime, Age Group, and Tenure Band with one-click reset, live filtered employee count, and active data-source indicator (PostgreSQL primary or cleaned CSV fallback).
-- **Methodology & Limitations Notice:** Built-in disclosure of synthetic snapshot scope, non-annualized attrition denominators, unspecified currency, non-causal associations, and aggregate-only analysis.
+## Dashboard Screenshots
 
-## Technology Stack
+*Captured directly from the live Streamlit application connected to the local PostgreSQL `vw_employee_analytics` view (`n = 1,470` records, light executive theme).*
 
-- **Language:** Python 3.12
-- **Database:** PostgreSQL 16 (`psycopg[binary]` 3.x)
-- **Data & Statistics:** Pandas, NumPy, SciPy
-- **Interactive Dashboard:** Streamlit, Plotly
-- **Exploration & Static Visuals:** Jupyter, Matplotlib, Seaborn
-- **Testing & Config:** pytest, `python-dotenv`
+| Executive Overview | Attrition Analysis |
+| :---: | :---: |
+| ![Executive Overview](docs/screenshots/overview.png) | ![Attrition Analysis](docs/screenshots/attrition-analysis.png) |
+| **Page 1:** Executive KPIs, department distribution, attrition split, and role benchmarks. | **Page 2:** Group attrition rates vs. departure shares, 95% Wilson CIs, and overtime heatmap. |
 
-## Screenshots
+| Salary Analysis | Workforce Insights |
+| :---: | :---: |
+| ![Salary Analysis](docs/screenshots/salary-analysis.png) | ![Workforce Insights](docs/screenshots/workforce-insights.png) |
+| **Page 3:** Department/role compensation and job-level stratified Active vs. Departed pay. | **Page 4:** Age, tenure, gender, education, satisfaction, workload, and role composition. |
 
-*(Dashboard screenshots will be captured and added in Batch 6. Static EDA and statistical testing figures are currently available under [`reports/figures/`](reports/figures/).)*
+### Interactive Global Filtering (`Overtime = Yes`)
+![Global Filters Applied](docs/screenshots/global-filters.png)
+*Selecting `Overtime = Yes` dynamically filters all KPIs, charts, confidence intervals, and written insights to the `416` matching employee records (`30.53%` snapshot attrition proportion).*
 
-## Repository Structure
+---
+
+## Business Questions Investigated
+
+1. What is the overall workforce baseline and snapshot attrition proportion across the organization?
+2. Which departments and job roles exhibit elevated attrition proportions, and how do within-group rates differ from raw shares of all departures?
+3. How do tenure bands, age groups, overtime status, and business travel frequency relate to attrition?
+4. How is monthly income distributed across departments, roles, and job levels—and do Active vs. Departed pay differences hold once stratified by job level?
+5. What patterns emerge across self-reported job satisfaction, environment satisfaction, and work-life balance?
+
+---
+
+## Key Verified Findings
+
+All figures below come from [`reports/eda_report.md`](reports/eda_report.md) and [`sql/queries/`](sql/queries/) on the cleaned `1,470`-record snapshot (`237` departed / `1,233` active):
+
+- **Baseline Snapshot:** Overall snapshot attrition proportion is **`16.12%`** (`237/1,470`, 95% Wilson CI: `14.33%–18.09%`).
+- **Department Rate vs. Exit Volume:** `Sales` has the highest department attrition proportion at **`20.63%`** (`92/446`, `38.82%` of all exits), whereas `Research & Development` accounts for **`56.12%`** of all departures (`133/237`) despite a lower group rate (**`13.84%`**, `133/961`).
+- **Role-Level Disparities (`Cramér's V = 0.2421`, `p_holm = 2.20e-14`):** `Sales Representative` (`39.76%`, `33/83`) and `Laboratory Technician` (`23.94%`, `62/259`) have substantially higher attrition proportions than `Research Director` (`2.50%`, `2/80`). `job_role` exhibits nearly triple the effect size of `department` (`V = 0.0857`).
+- **Overtime & Early Tenure Associations:** Employees working overtime show a **`30.53%`** attrition proportion (`127/416`) compared with **`10.44%`** for non-overtime staff (`110/1,054`; `Cramér's V = 0.2461`, `p_holm = 3.86e-20`). Employees with `0-1 yrs` tenure show **`34.88%`** attrition (`75/215`), and the combined `OverTime = Yes` + `0-1 yrs` cohort reaches **`55.07%`** (`38/69`).
+- **Compensation & Seniority Confounding:** Unstratified median `MonthlyIncome` is `3,202` for departed records vs. `5,204` for active staff (`Mann-Whitney r = -0.3113`, `p_holm = 2.66e-13`). However, `60.34%` of departures (`143/237`) sit in `JobLevel = 1`. Stratified within `job_level`, median pay differences shrink to `-282` (Level 1), `+11.5` (Level 2), and `-95.5` (Level 3).
+- **Gender Parity:** `Gender` (`17.01%` Male vs. `14.80%` Female) is **not** statistically associated with attrition (`chi2 = 1.28`, `p_holm = 0.2588`, `V = 0.0295`).
+
+*(All findings represent statistical associations in a synthetic snapshot, not proof of causation.)*
+
+---
+
+## Technical Architecture
+
+```text
+Raw Kaggle CSV (data/raw/, gitignored)
+  └─▶ Python Cleaning & Validation (data_loader.py, validation.py, data_cleaning.py)
+        └─▶ Cleaned CSV (data/processed/, 1,470 × 36, gitignored)
+              ├─▶ PostgreSQL 16 (db_loader.py → 5 tables + 6 views → sql/queries/*.sql)
+              │     └─▶ Primary Source (vw_employee_analytics)
+              └─▶ Python EDA, Statistics & Interactive BI Dashboard
+                    ├─▶ eda.py, statistics.py, visualizations.py + 4 Notebooks
+                    └─▶ Streamlit + Plotly Dashboard (app.py, automatic CSV fallback)
+```
+
+- **Architecture & ERD Guide:** [`docs/architecture.md`](docs/architecture.md)
+- **PostgreSQL & SQL Guide:** [`docs/database.md`](docs/database.md)
+- **Statistical EDA Report:** [`reports/eda_report.md`](reports/eda_report.md)
+
+---
+
+## Key Features
+
+- **Reproducible Data Engineering:** UTF-8 BOM-safe ingestion, explicit schema/uniqueness/finiteness/range checks, verified constant-column removal (`EmployeeCount`, `Over18`, `StandardHours`), `snake_case` standardization, and byte-identical output.
+- **Normalized PostgreSQL 16 Database:** Five relational tables (`departments`, `job_roles`, `employees`, `employee_compensation`, `employee_surveys`) with `CHECK` and `FK` constraints, idempotent parameterized upserts, automated SQL-vs-Pandas reconciliation, 6 reusable views, and 4 analytical SQL scripts.
+- **Statistical Rigor:** Non-parametric Mann–Whitney U and Kruskal–Wallis tests, Chi-square with Fisher fallback, Holm–Bonferroni multiple-testing correction, Cramér's V / rank-biserial `r` / epsilon-squared effect sizes, and 95% Wilson confidence intervals.
+- **Polished Four-Page Dashboard:** Executive Overview, Attrition Analysis, Salary Analysis, and Workforce Insights with shared global filters (`Department`, cascading `Job Role`, `Gender`, `Overtime`, `Age Group`, `Tenure Band`), PostgreSQL primary + automatic CSV fallback, and built-in methodology disclosures.
+- **Automated Quality & CI:** `95` pytest tests (unit, isolated `hr_analytics_test` PostgreSQL integration, chart checks, and Streamlit `AppTest`), `ruff` linting, and GitHub Actions CI.
+
+---
+
+## Project Structure
 
 ```text
 HR-Analytics-Dashboard/
-├── .streamlit/
-│   └── config.toml               # Light-first SaaS Streamlit theme configuration
+├── .github/workflows/ci.yml      # Python 3.12 Ruff + pytest CI workflow
+├── .streamlit/config.toml        # Light-first SaaS Streamlit theme configuration
 ├── app.py                        # Streamlit dashboard entrypoint
 ├── data/
-│   ├── README.md                 # Dataset provenance, licensing, download steps & caveats
-│   ├── raw/                      # Local raw dataset (gitignored)
-│   └── processed/                # Cleaned dataset outputs (gitignored)
+│   ├── README.md                 # Dataset provenance, ODbL/DbCL attribution & caveats
+│   ├── raw/                      # Local raw CSV (gitignored)
+│   └── processed/                # Local cleaned CSV (gitignored)
 ├── docs/
-│   └── database.md               # PostgreSQL ERD, setup guide, SQL views & query guide
-├── notebooks/                    # Executed EDA and statistical testing notebooks (01..04)
+│   ├── architecture.md           # End-to-end architecture & design decisions
+│   ├── database.md               # PostgreSQL ERD, setup & SQL query guide
+│   └── screenshots/              # Genuine live dashboard screenshots (5 PNGs)
+├── notebooks/                    # 4 executed EDA & statistical testing notebooks
 ├── reports/
-│   ├── eda_report.md             # Comprehensive EDA & statistical inference report
-│   └── figures/                  # Saved static analytical figures (10 PNGs)
+│   ├── eda_report.md             # Full EDA & statistical findings report
+│   └── figures/                  # 10 static analytical figures
 ├── sql/
 │   ├── schema.sql                # Normalized 5-table PostgreSQL DDL & constraints
-│   ├── views.sql                 # Reusable analytical SQL views
-│   └── queries/                  # Organized analytical SQL scripts
-├── src/
-│   └── hr_analytics/
-│       ├── __init__.py
-│       ├── data_loader.py        # Raw CSV loading & cleaned persistence
-│       ├── data_cleaning.py      # Deterministic cleaning & derived bands
-│       ├── validation.py         # Schema, uniqueness & range checks
-│       ├── database.py           # PostgreSQL config (.env) & connections
-│       ├── db_loader.py          # Idempotent PostgreSQL loader & reconciliation
-│       ├── eda.py                # Reusable EDA & grouped attrition metrics
-│       ├── statistics.py         # Chi-square, Mann-Whitney, Kruskal-Wallis, Holm & Wilson CIs
-│       ├── visualizations.py     # Matplotlib/Seaborn analytical charts
-│       └── dashboard/            # Modular Streamlit + Plotly BI dashboard package
-│           ├── data.py           # Cached PostgreSQL primary + CSV fallback loader
-│           ├── filters.py        # Shared sidebar navigation & global filters
-│           ├── metrics.py        # Dashboard KPIs & dynamic insights
-│           ├── charts.py         # Cohesive Plotly SaaS chart factory
-│           ├── styles.py         # Executive light-first CSS & KPI cards
-│           └── pages/            # Overview, Attrition, Salary & Workforce renderers
-├── tests/
-│   ├── conftest.py
-│   ├── fixtures/
-│   ├── test_data_loader.py
-│   ├── test_data_cleaning.py
-│   ├── test_validation.py
-│   ├── test_database.py
-│   ├── test_eda.py
-│   ├── test_statistics.py
-│   └── test_dashboard.py         # Dashboard unit, filter, chart & AppTest smoke tests
+│   ├── views.sql                 # 6 reusable analytical SQL views
+│   └── queries/                  # 4 analytical SQL scripts
+├── src/hr_analytics/
+│   ├── data_loader.py, data_cleaning.py, validation.py
+│   ├── database.py, db_loader.py
+│   ├── eda.py, statistics.py, visualizations.py
+│   └── dashboard/                # data.py, filters.py, metrics.py, charts.py, styles.py, pages/
+├── tests/                        # 7 test modules + synthetic fixtures
 ├── .env.example
-├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
 ```
 
+---
+
 ## Installation & Setup
 
-1. **Create a Python 3.12 virtual environment and install dependencies:**
+### 1. Clone and Create a Python 3.12 Environment
 
-   ```bash
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+```bash
+git clone https://github.com/unknownahmad/HR-Analytics-Dashboard.git
+cd HR-Analytics-Dashboard
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-2. **Prepare the dataset (required for both PostgreSQL and CSV fallback):**
+*(Optional dev tools for linting: `pip install -e ".[dev]"` or `pip install "ruff>=0.8,<1.0"`.)*
 
-   Download `WA_Fn-UseC_-HR-Employee-Attrition.csv` into `data/raw/` following [`data/README.md`](data/README.md), then generate the cleaned CSV:
+### 2. Acquire & Clean the Dataset
 
-   ```bash
-   PYTHONPATH=src python -m hr_analytics.data_cleaning
-   ```
+Download `WA_Fn-UseC_-HR-Employee-Attrition.csv` into `data/raw/` following [`data/README.md`](data/README.md), then run the cleaning pipeline:
 
-3. **Option A — Primary PostgreSQL Setup (recommended):**
+```bash
+PYTHONPATH=src python -m hr_analytics.data_cleaning
+```
 
-   Follow [`docs/database.md`](docs/database.md) to start PostgreSQL 16, create `hr_analytics` (and `hr_analytics_test` for DB tests), copy `.env.example` to `.env`, and load the normalized database:
+### 3. Configure Environment & PostgreSQL (Recommended Primary Source)
 
-   ```bash
-   cp .env.example .env
-   PYTHONPATH=src python -m hr_analytics.db_loader
-   ```
+Copy `.env.example` to `.env` (gitignored) and set your local PostgreSQL settings:
 
-4. **Option B — Cleaned CSV Fallback:**
+```bash
+cp .env.example .env
+```
 
-   If PostgreSQL is not running or `.env` is not configured, the dashboard automatically falls back to `data/processed/hr_employees_clean.csv` (with ordinal labels attached in memory) and displays a fallback notice in the sidebar.
+Create local databases (`hr_analytics`, plus `hr_analytics_test` for DB integration tests — see [`docs/database.md`](docs/database.md)) and load the cleaned dataset:
 
-## Running the Dashboard
+```bash
+createdb -h localhost hr_analytics
+createdb -h localhost hr_analytics_test
+PYTHONPATH=src python -m hr_analytics.db_loader
+```
+
+> **CSV Fallback Mode:** If PostgreSQL is unavailable or `.env` is unconfigured, the dashboard automatically loads `data/processed/hr_employees_clean.csv` (attaching decoded ordinal labels in memory) and indicates fallback mode in the sidebar.
+
+### 4. Run the Dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (typically `http://localhost:8501`).
-
-## Running Tests
+### 5. Run Tests & Linting
 
 ```bash
-.venv/bin/pytest -v
+pytest -v
+ruff check app.py src/ tests/
 ```
 
-## Dataset Notice
+*(Running `PGTESTDATABASE="" pytest -v` executes all synthetic-fixture unit, EDA, statistics, chart, and Streamlit `AppTest` checks without requiring a local PostgreSQL server.)*
 
-This project uses the synthetic **IBM HR Analytics Employee Attrition & Performance** dataset (`1,470` records, cross-sectional snapshot). Raw and processed data files are excluded from Git via `.gitignore`. Detailed attribution, download instructions, and analytical limitations are documented in [`data/README.md`](data/README.md).
+---
+
+## Data Source, Attribution & Limitations
+
+- **Source & Attribution:** **IBM HR Analytics Employee Attrition & Performance** (fictional sample data created by IBM data scientists, distributed via [Kaggle](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) under **ODbL 1.0 / DbCL 1.0** terms). See [`data/README.md`](data/README.md) for full details.
+- **Synthetic & Cross-Sectional:** Records are synthetic and represent a single point-in-time snapshot without hire or exit dates.
+- **Snapshot Attrition Proportion:** Calculated as `employees_left / total_employee_records_in_group × 100`. This is **not** an annualized turnover rate.
+- **Unspecified Currency:** `MonthlyIncome` has no confirmed currency code in the source dataset and is displayed without currency symbols.
+- **Non-Causal & Aggregate Only:** Reported patterns are statistical associations, not causal proof; no individual employee attrition risk scores or predictive ML models are produced.
+
+---
+
+## Future Improvements
+
+- Add role-specific retention benchmarking exports (filtered CSV/summary download buttons directly inside the dashboard).
+- Add a multi-period longitudinal schema extension if real time-stamped HRIS snapshots become available (enabling true cohort survival and annualized turnover).
+- Optionally containerize the Streamlit + PostgreSQL stack with Docker Compose for one-command cloud or local evaluation.
